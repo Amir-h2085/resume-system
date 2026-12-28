@@ -1,0 +1,28 @@
+{
+  "candidate_name": "Demo Applicant",
+  "email": "demo@example.invalid",
+  "skills": [
+    {
+      "name": "Python",
+      "level": "LEAD"
+    },
+    {
+      "name": "SQL",
+      "level": "MID"
+    }
+  ],
+  "experiences": [
+    {
+      "company": "Example Co.",
+      "duration_months": 12
+    }
+  ],
+  "education_records": [
+    {
+      "institution": "Example University",
+      "degree": "BSc",
+      "field_of_study": "Computing",
+      "graduation_year": 2023
+    }
+  ]
+}
