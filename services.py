@@ -3,28 +3,27 @@ from exceptions import InvalidStatusTransitionError
 from models import CandidateResume, JobPosting, JobApplication, ApplicationStage
 
 class AtsScoringEngine:
-    SKILL_WEIGHT = 0.65
-    EXP_WEIGHT = 0.35
+    SKILL_WEIGHT = 0.75
+    EXP_WEIGHT = 0.25
 
     @classmethod
     def score_resume(cls, resume: CandidateResume, job: JobPosting) -> float:
-        if not job.required_skills:
+        required = {name.strip().casefold() for name in job.required_skills if name.strip()}
+        if not required:
             return 100.0
 
-        resume_skills: Dict[str, int] = {
-            s.name.strip().lower(): s.level.value for s in resume.skills
-        }
-        
-        matched_points = sum(
-            resume_skills[r.strip().lower()] / 4.0
-            for r in job.required_skills if r.strip().lower() in resume_skills
-        )
-        
-        skill_score = min(1.0, matched_points / len(job.required_skills))
-        exp_score = 1.0 if job.min_experience_years <= 0 else min(1.0, resume.total_experience_years / job.min_experience_years)
+        best_level: Dict[str, int] = {}
+        for skill in resume.skills:
+            key = skill.name.strip().casefold()
+            if key:
+                best_level[key] = max(best_level.get(key, 0), skill.level.value)
 
-        total = (skill_score * cls.SKILL_WEIGHT) + (exp_score * cls.EXP_WEIGHT)
-        return round(total * 100.0, 1)
+        skill_score = sum(best_level.get(key, 0) for key in required) / (4 * len(required))
+        exp_score = 1.0
+        if job.min_experience_years > 0:
+            exp_score = min(1.0, max(0.0, resume.total_experience_years / job.min_experience_years))
+
+        return round(100 * (skill_score * cls.SKILL_WEIGHT + exp_score * cls.EXP_WEIGHT), 1)
 
 
 class RecruitmentPipeline:
