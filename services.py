@@ -3,8 +3,8 @@ from exceptions import InvalidStatusTransitionError
 from models import CandidateResume, JobPosting, JobApplication, ApplicationStage
 
 class AtsScoringEngine:
-    SKILL_WEIGHT = 0.80
-    EXP_WEIGHT = 0.20
+    SKILL_WEIGHT = 0.75
+    EXP_WEIGHT = 0.25
 
     @classmethod
     def score_resume(cls, resume: CandidateResume, job: JobPosting) -> float:
