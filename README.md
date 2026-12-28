@@ -1,16 +1,27 @@
-# Resume & Job Application ATS Platform
+# دریافت و ارزیابی رزومه | ATS Lab
 
-A standalone software system for processing candidate CVs, matching required technical skills, and tracking applicant recruitment pipelines.
+این برنامهٔ آموزشی یک رزومهٔ ساخت‌یافته را از JSON می‌گیرد، آن را با آگهی نمونهٔ Backend Engineer مقایسه می‌کند و درخواست را در وضعیت `submitted` تحویل می‌دهد. دمو محلی و در حافظه است: پایگاه داده، بارگذاری PDF، ارسال ایمیل یا تصمیم استخدام خودکار ندارد. شناسه‌ها در هر اجرا تازه‌اند. داده‌های نمونه ساختگی‌اند.
 
-## Structure
-* `models.py`: Candidate profiles, skills, job postings, and applications.
-* `exceptions.py`: Recruitment pipeline domain errors.
-* `services.py`: ATS keyword scoring engine and recruitment stage manager.
-* `tests/`: Automated unit and state machine test suite.
+## اجرای سریع (PowerShell، داخل پوشهٔ همین فایل)
 
-## Quick Start
-```bash
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-pytest
+```powershell
+py -m venv venv
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
+.\venv\Scripts\python.exe -m pytest -q
+.\venv\Scripts\python.exe intake.py examples/resume.json
+```
+
+در macOS/Linux به‌جای `py` از `python3` و به‌جای مسیر مفسر بالا از `venv/bin/python` استفاده کنید. خود دمو فقط کتابخانهٔ استاندارد می‌خواهد.
+
+## ورودی و خروجی
+
+از `examples/resume.json` یک کپی بگیرید. نام و ایمیل الزامی‌اند. فهرست مهارت‌ها، تجربه‌ها و تحصیلات اختیاری‌اند. سطح مهارت یکی از `JUNIOR/MID/SENIOR/LEAD` و مدت سابقه بر حسب ماه است. خروجی نمونه شامل `stage: submitted`، یک سابقهٔ تحصیلی و `match_score: 68.8` است. کلید واقعی یا رزومهٔ شخصی را در مخزن قرار ندهید.
+
+## منطق و محل تغییر
+
+- `models.py`: رزومه، سوابق مستقل تحصیلی و کاری، فرصت شغلی و درخواست مرتبط با شناسه‌ها.
+- `services.py`: سطح مهارت‌ها از ۱ تا ۴؛ وزن مهارت ۷۵٪ و وزن تجربه ۲۵٪. نام مهارت مستقل از حروف بزرگ و کوچک و فاصلهٔ اطراف است. نیاز تکراری یک‌بار حساب می‌شود؛ برای مهارت تکراری رزومه، بالاترین سطح ملاک است. اگر هیچ مهارتی خواسته نشده باشد، امتیاز دقیقاً ۱۰۰ است، حتی بدون سابقه.
+- `tests/conftest.py`: ساخت داده‌های تازه برای هر تست. `tests/test_resume.py`: وضعیت‌ها، استثنا، وابستگی فیکسچر، ماتریس امتیازدهی و حالت‌های مرزی. `tests/test_keywords.py` و `tests/test_intake.py`: کلیدواژه‌ها و دریافت JSON.
+- `intake.py`: خواندن و اعتبارسنجی فایل؛ دریافت به‌تنهایی به معنی قبولی نیست.
+
+برای دیدن حالت‌های آزمون دستور `python -m pytest -v` را در محیط فعال اجرا کنید. برای پوشش خط‌های دو ماژول اصلی: `python -m pytest -q --cov=models --cov=services --cov-report=term-missing`.
