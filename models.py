@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import List
+from typing import List, Optional
 import uuid
 
 class SkillLevel(Enum):
@@ -27,12 +27,20 @@ class WorkExperience:
     duration_months: int
 
 @dataclass
+class EducationRecord:
+    institution: str
+    degree: str
+    field_of_study: str
+    graduation_year: Optional[int] = None
+
+@dataclass
 class CandidateResume:
     id: str = field(default_factory=lambda: str(uuid.uuid4())[:8])
     candidate_name: str = ""
     email: str = ""
     skills: List[Skill] = field(default_factory=list)
     experiences: List[WorkExperience] = field(default_factory=list)
+    education_records: List[EducationRecord] = field(default_factory=list)
 
     @property
     def total_experience_years(self) -> float:
